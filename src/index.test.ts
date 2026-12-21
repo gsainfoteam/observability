@@ -9,6 +9,7 @@ test('should export OpenTelemetry initialization functions', async () => {
   expect(module.initializeMetrics).toBeDefined();
   expect(module.MetricsInterceptor).toBeDefined();
   expect(module.PrismaMetricsService).toBeDefined();
+  expect(module.PostgresMetricsService).toBeDefined();
   expect(module.Trace).toBeDefined();
   expect(module.OtelClassSerializerInterceptor).toBeDefined();
   expect(module.setSpanError).toBeDefined();
