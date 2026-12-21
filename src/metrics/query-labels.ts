@@ -7,7 +7,7 @@ const IDENTIFIER = `(?:${QUOTED_IDENTIFIER.source}|${WORD_IDENTIFIER.source})`;
 // Only scan syntax that can affect which FROM belongs to the outer SELECT.
 const SELECT_BOUNDARIES = new RegExp([
   QUOTED_IDENTIFIER.source,
-  /E'(?:\\.|''|[^'\\])*'/.source, // PostgreSQL escape string
+  /(?<![\w$\u0080-\uFFFF])E'(?:\\.|''|[^'\\])*'/.source, // PostgreSQL escape string
   /'(?:''|[^'\\])*'/.source,      // Reject ambiguous backslash escapes
   /\$\d+/.source,                 // Bound parameter
   /(?<![\w$\u0080-\uFFFF])(?:DISTINCT\s+FROM|FROM)(?![\w$\u0080-\uFFFF])/.source,

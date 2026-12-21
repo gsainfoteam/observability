@@ -17,6 +17,7 @@ test.each([
   ["select 'FROM private_value' from users", 'select', 'users'],
   [String.raw`select E'\' FROM private_value' from users`, 'select', 'users'],
   ["select E'prefix'\n'\\' FROM private_value' from users", 'select', 'unknown'],
+  [String.raw`select case when a then 'a' else'\' end as x, 'q from private_value' as y from users`, 'select', 'unknown'],
   ['select email is distinct from previous_email from users', 'select', 'users'],
   ['select * from (select * from users) nested', 'select', 'unknown'],
   ['select * from generate_series(1, 10)', 'select', 'unknown'],
