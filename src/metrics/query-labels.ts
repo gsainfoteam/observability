@@ -1,14 +1,14 @@
 type QueryLabels = { operation: string; model: string };
 
 const QUOTED_IDENTIFIER = /"(?:[^"]|"")*"/;
-const WORD_IDENTIFIER = /[A-Za-z_][A-Za-z0-9_$]*/;
+const WORD_IDENTIFIER = /[A-Za-z_\u0080-\uFFFF][A-Za-z0-9_$\u0080-\uFFFF]*/;
 const IDENTIFIER = `(?:${QUOTED_IDENTIFIER.source}|${WORD_IDENTIFIER.source})`;
 
 // Only scan syntax that can affect which FROM belongs to the outer SELECT.
 const SELECT_BOUNDARIES = new RegExp([
   QUOTED_IDENTIFIER.source,
   /E'(?:\\.|''|[^'\\])*'/.source, // PostgreSQL escape string
-  /'(?:''|[^'])*'/.source,        // Ordinary SQL string
+  /'(?:''|[^'\\])*'/.source,      // Reject ambiguous backslash escapes
   /\$\d+/.source,                 // Bound parameter
   /(?<![\w$\u0080-\uFFFF])(?:DISTINCT\s+FROM|FROM)(?![\w$\u0080-\uFFFF])/.source,
   /--|\/\*|[()'";$\\]/.source,    // Nesting or unsupported syntax
@@ -50,6 +50,8 @@ export function extractQueryLabels(query: string): QueryLabels {
     return { operation, model: 'unknown' };
   }
   const name = table[1];
-  const model = name.startsWith('"') ? name.slice(1, -1).replace(/""/g, '"') : name.toLowerCase();
+  const model = name.startsWith('"')
+    ? name.slice(1, -1).replace(/""/g, '"')
+    : name.replace(/[A-Z]/g, letter => letter.toLowerCase());
   return { operation, model: model || 'unknown' };
 }
