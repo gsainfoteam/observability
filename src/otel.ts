@@ -7,6 +7,7 @@ import { resourceFromAttributes } from '@opentelemetry/resources';
 import { NodeSDK } from '@opentelemetry/sdk-node';
 import { ATTR_SERVICE_NAME } from '@opentelemetry/semantic-conventions';
 import { PrismaInstrumentation } from '@prisma/instrumentation';
+import { createPgTableMetricsHooks } from './metrics/pg-table-metrics';
 
 import {
   applyHttpRouteOnIncomingSpan,
@@ -20,6 +21,7 @@ export type OTelConfig = {
   apiUrl?: string;
   ignorePatterns?: string[];
   ignoreIncomingDomains?: string[];
+  pgTableMetrics?: boolean;
 };
 
 const DEFAULT_IGNORE_PATTERNS = ['/health', '/metrics'] as const;
@@ -138,6 +140,9 @@ export const initializeOpenTelemetry = async (
           metricReader: prometheusExporter,
           instrumentations: [
             getNodeAutoInstrumentations({
+              '@opentelemetry/instrumentation-pg': config.pgTableMetrics
+                ? createPgTableMetricsHooks()
+                : undefined,
               '@opentelemetry/instrumentation-http': {
                 ignoreIncomingRequestHook: (req: IncomingMessage) => {
                   if (isNoisePath(req.url, config.ignorePatterns)) {
